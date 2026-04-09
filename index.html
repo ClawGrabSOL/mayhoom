@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAYHOOM — BOT V2</title>
+  <link rel="icon" href="/logo.jpg"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    body{
+      background:#080808;color:#d0d0d0;
+      font-family:'Inter',sans-serif;font-size:14px;
+      line-height:1.6;-webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+
+    /* CURSOR GLOW */
+    .cursor-glow{
+      position:fixed;width:300px;height:300px;
+      border-radius:50%;pointer-events:none;z-index:0;
+      background:radial-gradient(circle, rgba(230,48,48,0.04) 0%, transparent 70%);
+      transform:translate(-50%,-50%);
+      transition:left .08s ease, top .08s ease;
+    }
+
+    /* NAV */
+    nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;height:56px;
+      border-bottom:1px solid #141414;
+      position:sticky;top:0;z-index:100;
+      background:rgba(8,8,8,0.9);
+      backdrop-filter:blur(16px);
+    }
+
+    .logo{
+      display:flex;align-items:center;gap:10px;
+      cursor:pointer;
+    }
+
+    .logo-img-wrap{position:relative;width:32px;height:32px;flex-shrink:0;}
+    .logo img{
+      width:32px;height:32px;border-radius:7px;
+      object-fit:cover;display:block;
+      transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .logo:hover img{transform:scale(1.1) rotate(-6deg);}
+
+    .logo-ring{
+      position:absolute;inset:-3px;border-radius:10px;
+      border:1px solid rgba(230,48,48,0.35);
+      animation:ring 2.4s ease infinite;
+      pointer-events:none;
+    }
+    @keyframes ring{0%,100%{opacity:0.6;transform:scale(1);}50%{opacity:0;transform:scale(1.22);}}
+
+    .logo-text{
+      display:flex;flex-direction:column;line-height:1;gap:1px;
+    }
+    .logo-name{font-size:15px;font-weight:900;color:#fff;letter-spacing:-0.5px;}
+    .logo-sub{font-size:9px;font-weight:700;color:#333;letter-spacing:2px;text-transform:uppercase;}
+
+    .v2-pill{
+      font-size:10px;font-weight:800;color:#e63030;
+      background:rgba(230,48,48,0.08);
+      border:1px solid rgba(230,48,48,0.2);
+      padding:2px 7px;border-radius:3px;letter-spacing:1px;
+      align-self:center;
+    }
+
+    .nav-links{display:flex;align-items:center;gap:2px;}
+    .nav-link{
+      font-size:12px;color:#3a3a3a;padding:5px 11px;
+      border-radius:5px;cursor:pointer;transition:all .15s;
+    }
+    .nav-link:hover{color:#ccc;background:#111;}
+
+    .pump-btn{
+      font-size:12px;font-weight:600;color:#e63030;
+      background:rgba(230,48,48,0.07);
+      border:1px solid rgba(230,48,48,0.2);
+      padding:6px 14px;border-radius:5px;
+      text-decoration:none;transition:all .15s;
+      position:relative;overflow:hidden;
+    }
+    .pump-btn::after{
+      content:'';position:absolute;inset:0;
+      background:rgba(230,48,48,0.08);
+      transform:translateX(-100%);transition:transform .2s ease;
+    }
+    .pump-btn:hover::after{transform:translateX(0);}
+    .pump-btn:hover{border-color:rgba(230,48,48,0.4);}
+    .pump-btn span{position:relative;z-index:1;}
+
+    /* HERO */
+    .hero{
+      max-width:660px;margin:0 auto;
+      padding:96px 28px 84px;
+      position:relative;z-index:1;
+    }
+
+    .hero-tag{
+      display:inline-flex;align-items:center;gap:7px;
+      font-size:11px;color:#3a3a3a;margin-bottom:28px;
+    }
+    .dot{
+      width:6px;height:6px;border-radius:50%;
+      background:#e63030;box-shadow:0 0 7px #e63030;
+      animation:blink 1.8s ease infinite;flex-shrink:0;
+    }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+
+    .hero h1{
+      font-size:clamp(54px,10vw,96px);
+      font-weight:900;letter-spacing:-4px;
+      line-height:0.9;color:#fff;
+      margin-bottom:10px;
+    }
+
+    .hero h1 .red{color:#e63030;}
+
+    .hero-sub-title{
+      font-size:clamp(18px,3vw,26px);
+      font-weight:800;color:#1e1e1e;
+      letter-spacing:-0.5px;margin-bottom:28px;
+    }
+
+    .hero p{
+      font-size:15px;color:#484848;
+      line-height:1.85;max-width:420px;
+      margin-bottom:36px;
+    }
+    .hero p b{color:#888;font-weight:500;}
+
+    .hero-btns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+    .btn-red{
+      display:inline-flex;align-items:center;gap:6px;
+      background:#e63030;color:#fff;
+      padding:11px 22px;border-radius:7px;
+      font-size:13px;font-weight:700;
+      text-decoration:none;transition:all .2s;
+      border:none;cursor:pointer;font-family:'Inter',sans-serif;
+      position:relative;overflow:hidden;
+    }
+    .btn-red::after{
+      content:'';position:absolute;inset:0;
+      background:rgba(255,255,255,0.08);
+      transform:translateY(100%);transition:transform .2s ease;
+    }
+    .btn-red:hover::after{transform:translateY(0);}
+    .btn-red:hover{background:#f03333;transform:translateY(-1px);}
+    .btn-red:active{transform:translateY(0);}
+
+    .btn-ghost{
+      display:inline-flex;align-items:center;gap:6px;
+      background:transparent;color:#444;
+      padding:11px 22px;border-radius:7px;
+      font-size:13px;font-weight:600;
+      border:1px solid #181818;cursor:pointer;
+      font-family:'Inter',sans-serif;transition:all .15s;
+      text-decoration:none;
+    }
+    .btn-ghost:hover{color:#bbb;border-color:#282828;}
+
+    /* DIVIDER */
+    .divider{border-top:1px solid #0f0f0f;position:relative;z-index:1;}
+
+    /* SECTIONS */
+    .section{
+      max-width:660px;margin:0 auto;
+      padding:68px 28px;
+      position:relative;z-index:1;
+    }
+
+    .label{
+      font-size:10px;font-weight:700;letter-spacing:2.5px;
+      text-transform:uppercase;color:#282828;
+      margin-bottom:16px;
+    }
+
+    h2{
+      font-size:clamp(22px,4vw,32px);font-weight:800;
+      color:#fff;letter-spacing:-1px;
+      line-height:1.1;margin-bottom:12px;
+    }
+
+    .sec-desc{font-size:14px;color:#444;line-height:1.85;margin-bottom:0;}
+    .sec-desc b{color:#888;font-weight:500;}
+
+    /* ACTIVATE BLOCK */
+    .activate-block{
+      margin-top:36px;border:1px solid #141414;
+      border-radius:10px;overflow:hidden;
+    }
+
+    .ab-head{
+      padding:14px 20px;border-bottom:1px solid #111;
+      display:flex;align-items:center;gap:10px;background:#0c0c0c;
+    }
+    .ab-head span{font-size:13px;font-weight:700;color:#fff;}
+
+    .ab-step{
+      display:flex;align-items:flex-start;gap:16px;
+      padding:16px 20px;border-bottom:1px solid #0c0c0c;
+      cursor:default;transition:background .2s;
+      position:relative;
+    }
+    .ab-step:last-child{border-bottom:none;}
+    .ab-step:hover{background:#0d0d0d;}
+
+    .ab-step::before{
+      content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+      background:transparent;transition:background .2s;
+    }
+    .ab-step:hover::before{background:#e63030;}
+
+    .ab-num{font-size:11px;font-weight:800;color:#252525;flex-shrink:0;padding-top:2px;min-width:18px;}
+    .ab-text{font-size:13px;color:#484848;line-height:1.7;}
+    .ab-text b{color:#999;font-weight:600;}
+    .ab-text .red{color:#e63030;font-weight:600;}
+
+    /* STEPS */
+    .steps{margin-top:40px;}
+
+    .step{
+      display:grid;grid-template-columns:26px 1fr;
+      gap:18px;padding:22px 0;
+      border-bottom:1px solid #0f0f0f;
+      cursor:default;
+    }
+    .step:last-child{border-bottom:none;}
+
+    .step-n{
+      font-size:11px;font-weight:800;color:#e63030;
+      padding-top:2px;transition:transform .2s;
+    }
+    .step:hover .step-n{transform:scale(1.2);}
+
+    .step h4{
+      font-size:14px;font-weight:700;color:#ccc;
+      margin-bottom:5px;transition:color .15s;
+    }
+    .step:hover h4{color:#fff;}
+
+    .step p{font-size:13px;color:#444;line-height:1.75;}
+    .step p b{color:#888;font-weight:500;}
+
+    /* LOCK VISUAL */
+    .lock-visual{
+      margin-top:28px;
+      background:#0c0c0c;border:1px solid #141414;
+      border-radius:8px;padding:20px;
+      display:flex;align-items:center;gap:16px;
+    }
+
+    .lock-timer{
+      font-size:32px;font-weight:900;
+      color:#fff;letter-spacing:-1px;
+      font-variant-numeric:tabular-nums;
+      flex-shrink:0;min-width:60px;
+    }
+
+    .lock-timer span{color:#e63030;}
+
+    .lock-bar-wrap{flex:1;}
+    .lock-bar-label{font-size:10px;color:#2a2a2a;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+    .lock-bar{height:3px;background:#161616;border-radius:2px;overflow:hidden;}
+    .lock-fill{height:100%;background:#e63030;border-radius:2px;width:100%;transition:width .05s linear;}
+    .lock-status{font-size:11px;color:#2a2a2a;margin-top:6px;}
+
+    /* TABLE */
+    .table{
+      margin-top:32px;border:1px solid #141414;
+      border-radius:8px;overflow:hidden;
+    }
+
+    .trow{
+      display:grid;grid-template-columns:1fr 1fr;
+      padding:14px 18px;border-bottom:1px solid #0c0c0c;
+      font-size:13px;gap:12px;transition:background .15s;cursor:default;
+    }
+    .trow:last-child{border-bottom:none;}
+    .trow:not(.head):hover{background:#0d0d0d;}
+    .trow.head{background:#0c0c0c;padding:10px 18px;pointer-events:none;}
+    .trow.head div{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#252525;}
+
+    .trow .c{color:#383838;}
+    .trow .a{color:#bbb;font-weight:500;}
+    .trow .a::before{content:'→ ';color:#e63030;}
+
+    /* FOOTER */
+    footer{
+      border-top:1px solid #0f0f0f;padding:28px;
+      display:flex;align-items:center;justify-content:space-between;
+      flex-wrap:wrap;gap:12px;position:relative;z-index:1;
+    }
+    .footer-logo{display:flex;align-items:center;gap:9px;}
+    .footer-logo img{width:20px;height:20px;border-radius:4px;object-fit:cover;}
+    .footer-name{font-size:12px;font-weight:800;color:#222;}
+    .footer-right{font-size:11px;color:#1e1e1e;}
+    .footer-right a{color:#2a2a2a;text-decoration:none;transition:color .15s;}
+    .footer-right a:hover{color:#555;}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+      background:#151515;border:1px solid #222;border-radius:6px;
+      padding:9px 16px;font-size:12px;color:#ccc;
+      display:none;z-index:200;white-space:nowrap;
+    }
+    .toast.show{display:block;animation:tin .15s ease;}
+    @keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(5px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+    @media(max-width:560px){
+      .nav-links{display:none;}
+      .hero h1{letter-spacing:-2.5px;}
+      .trow{grid-template-columns:1fr;}
+      .trow.head div:last-child{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor-glow" id="glow"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="logo-img-wrap">
+      <img src="/logo.jpg" alt="mayhoom"/>
+      <div class="logo-ring"></div>
+    </div>
+    <div class="logo-text">
+      <span class="logo-name">MAYHOOM</span>
+      <span class="logo-sub">bot v2</span>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <div class="nav-link" onclick="document.getElementById('activate').scrollIntoView({behavior:'smooth'})">activate</div>
+    <div class="nav-link" onclick="document.getElementById('mechanics').scrollIntoView({behavior:'smooth'})">mechanics</div>
+    <div class="nav-link" onclick="document.getElementById('behavior').scrollIntoView({behavior:'smooth'})">behavior</div>
+  </div>
+
+  <a class="pump-btn" href="https://pump.fun" target="_blank"><span>pump.fun ↗</span></a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">
+    <span class="dot"></span>
+    built for pump.fun · v2 is live
+  </div>
+
+  <h1>MAY<span class="red">HOOM</span></h1>
+  <div class="hero-sub-title">BOT V2</div>
+
+  <p>
+    A full rebuild of the original bot. Hard 2-minute lock after every buy. Exits that <b>read the chart</b> and flow with it. Activate it on your token, split fees to Mayhoom's wallet, and let the bot run.
+  </p>
+
+  <div class="hero-btns">
+    <a class="btn-red" href="https://pump.fun" target="_blank">buy on pump.fun</a>
+    <button class="btn-ghost" onclick="document.getElementById('activate').scrollIntoView({behavior:'smooth'})">activate on your token →</button>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ACTIVATE -->
+<div class="section" id="activate">
+  <div class="label">for token creators</div>
+  <h2>activate mayhoom on your token.</h2>
+  <p class="sec-desc">
+    Launching on pump.fun? Turn Mayhoom on. The bot starts trading your token — and you <b>split the fees</b> straight to Mayhoom's wallet. Simple.
+  </p>
+
+  <div class="activate-block">
+    <div class="ab-head">
+      <span class="dot"></span>
+      <span>how to activate</span>
+    </div>
+    <div class="ab-step">
+      <div class="ab-num">1</div>
+      <div class="ab-text">Launch your token on <b>pump.fun</b> like normal.</div>
+    </div>
+    <div class="ab-step">
+      <div class="ab-num">2</div>
+      <div class="ab-text">Set up a <b>creator fee split</b> — route a portion of your token's trading fees directly to <span class="red">Mayhoom's wallet.</span></div>
+    </div>
+    <div class="ab-step">
+      <div class="ab-num">3</div>
+      <div class="ab-text">Mayhoom Bot V2 detects the split and <b>activates on your token</b> — buying in, locking for 2 minutes, then reading the chart before making any move.</div>
+    </div>
+    <div class="ab-step">
+      <div class="ab-num">4</div>
+      <div class="ab-text">Real volume. Real chart activity. The bot <b>feeds into momentum</b> — it doesn't kill charts, it rides them.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- MECHANICS -->
+<div class="section" id="mechanics">
+  <div class="label">mechanics</div>
+  <h2>lock. read. flow.</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">01</div>
+      <div>
+        <h4>Bot buys in</h4>
+        <p>Market buy on pump.fun. Real on-chain volume the moment it enters your token.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">02</div>
+      <div>
+        <h4>2-minute hard lock</h4>
+        <p>After every buy, a <b>strict 2-minute lock</b> kicks in. No selling, no partial exits, no reacting to noise. The position breathes — lets the chart settle, lets real traders find it.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">03</div>
+      <div>
+        <h4>Reads the chart</h4>
+        <p>Lock expires and the bot watches — volume, momentum, buy pressure. It doesn't move until conditions make sense. No blind dumping.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">04</div>
+      <div>
+        <h4>5–15% clips only</h4>
+        <p>Exits go out in <b>small controlled slices.</b> No full dumps, no half-position swings. Each clip is sized to what the chart can absorb without breaking the move.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE LOCK DEMO -->
+  <div class="lock-visual" id="lockVisual">
+    <div class="lock-timer" id="lockTimer">2<span>:00</span></div>
+    <div class="lock-bar-wrap">
+      <div class="lock-bar-label">lock timer simulation</div>
+      <div class="lock-bar"><div class="lock-fill" id="lockFill"></div></div>
+      <div class="lock-status" id="lockStatus">position locked — waiting to read the chart</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- BEHAVIOR -->
+<div class="section" id="behavior">
+  <div class="label">adaptive behavior</div>
+  <h2>moves with the market.</h2>
+  <p class="sec-desc">Not time-based. The bot reads what's happening and adjusts every clip in real time.</p>
+
+  <div class="table">
+    <div class="trow head">
+      <div>condition</div>
+      <div>bot response</div>
+    </div>
+    <div class="trow">
+      <div class="c">volume high, buys stacking</div>
+      <div class="a">clips larger, leans into strength</div>
+    </div>
+    <div class="trow">
+      <div class="c">momentum slowing</div>
+      <div class="a">backs off, smaller clips</div>
+    </div>
+    <div class="trow">
+      <div class="c">chart heating up</div>
+      <div class="a">scales out into the spike</div>
+    </div>
+    <div class="trow">
+      <div class="c">thin, low volume</div>
+      <div class="a">holds — doesn't touch it</div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px;font-size:13px;color:#333;">
+    More buys → more volume → more room to exit cleanly. <b style="color:#555;">It's not dumping. It's rhythm.</b>
+  </p>
+</div>
+
+<div class="divider"></div>
+
+<footer>
+  <div class="footer-logo">
+    <img src="/logo.jpg" alt=""/>
+    <span class="footer-name">MAYHOOM BOT V2</span>
+  </div>
+  <div class="footer-right">
+    built for <a href="https://pump.fun" target="_blank">pump.fun</a> &nbsp;·&nbsp; not financial advice
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // cursor glow
+  document.addEventListener('mousemove', e => {
+    const g = document.getElementById('glow');
+    g.style.left = e.clientX + 'px';
+    g.style.top = e.clientY + 'px';
+  });
+
+  // lock timer simulation
+  const LOCK = 120;
+  let elapsed = 0;
+  let locked = true;
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function tickLock(){
+    const fill = document.getElementById('lockFill');
+    const timer = document.getElementById('lockTimer');
+    const status = document.getElementById('lockStatus');
+
+    if(locked){
+      elapsed++;
+      const remaining = LOCK - elapsed;
+      if(remaining <= 0){
+        locked = false;
+        elapsed = 0;
+        fill.style.width = '0%';
+        fill.style.background = '#4caf7d';
+        timer.innerHTML = '<span style="color:#4caf7d;font-size:20px;">READING</span>';
+        status.textContent = 'lock expired — reading chart before first clip';
+        setTimeout(()=>{
+          fill.style.background = '#e63030';
+          fill.style.width = '100%';
+          timer.innerHTML = '2<span>:00</span>';
+          status.textContent = 'position locked — waiting to read the chart';
+          locked = true;
+          elapsed = 0;
+        }, 3000);
+        return;
+      }
+      const pct = ((LOCK - remaining) / LOCK) * 100;
+      fill.style.width = (100 - pct) + '%';
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      timer.innerHTML = mins + '<span>:' + pad(secs) + '</span>';
+      if(remaining <= 10) status.textContent = 'almost unlocked — still holding...';
+      else if(remaining <= 30) status.textContent = 'chart settling — 30 seconds left';
+      else status.textContent = 'position locked — waiting to read the chart';
+    }
+  }
+
+  setInterval(tickLock, 1000);
+
+  function showToast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 2500);
+  }
+</script>
+
+</body>
+</html>
